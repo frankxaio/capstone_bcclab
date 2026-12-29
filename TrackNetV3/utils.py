@@ -254,7 +254,9 @@ def WeightedBinaryCrossEntropy(y, y_pred):
     #   loss = -[ (1 - y_pred)^2 * y * log(y_pred)  +  y_pred^2 * (1 - y) * log(1 - y_pred) ]
     # Clamp the arguments of log to [1e-7, 1] for stability; return the mean.
     # ============================================================================
-    raise NotImplementedError("TODO [Ex 1.5c]")
+    pos = torch.square(1 - y_pred) * y * torch.log(torch.clamp(y_pred, 1e-7, 1))
+    neg = torch.square(y_pred) * (1 - y) * torch.log(torch.clamp(1 - y_pred, 1e-7, 1))
+    return torch.mean(-(pos + neg))
 
 def FocalWBCE(y, y_pred):
     # epsilon = 1e-7
