@@ -65,8 +65,13 @@ def train(model,loader,run,device,cfg):
             # Compute the loss between yPred and y with `criterion` and store it in
             # `loss` (it is used below), then do the backward pass: clear the old
             # gradients, back-propagate, update the weights.
+            loss = criterion(yPred, y)
+
+            optimizer.zero_grad()
+            loss.backward()
+            optimizer.step()
             # ===========================================================================
-            raise NotImplementedError("TODO [Ex 3.7]")
+            #raise NotImplementedError("TODO [Ex 3.7]")
             # 
             epLoss += loss.item()
             acc = accuracy_score(model.predict(x,sp,pad).numpy(),y.cpu().numpy())
