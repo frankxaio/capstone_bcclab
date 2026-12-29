@@ -21,7 +21,9 @@ class ChannelAttentionModule(nn.Module):
         # max pooling, pass each through the shared MLP, add them, apply sigmoid.
         # Input (B, C, H, W) -> output weights (B, C, 1, 1).
         # ============================================================================
-        raise NotImplementedError("TODO [Ex 1.4a]")
+        avg_out = self.shared_MLP(self.avg_pool(x))
+        max_out = self.shared_MLP(self.max_pool(x))
+        return self.sigmoid(avg_out + max_out)
  
 class SpatialAttentionModule(nn.Module):
     def __init__(self):
@@ -36,7 +38,10 @@ class SpatialAttentionModule(nn.Module):
         # concatenate the two maps -> (B, 2, H, W), run self.conv2d, apply sigmoid.
         # Output weights (B, 1, H, W).
         # ============================================================================
-        raise NotImplementedError("TODO [Ex 1.4b]")
+        avg_out = torch.mean(x, dim=1, keepdim=True)
+        max_out, _ = torch.max(x, dim=1, keepdim=True)
+        out = torch.cat([avg_out, max_out], dim=1)
+        return self.sigmoid(self.conv2d(out))
  
 class CBAM(nn.Module):
     def __init__(self, channel):
@@ -163,7 +168,29 @@ class TrackNetV2(nn.Module):
         #     4. up_block_k, then cbam{k} (cbam1, cbam2, cbam3)
         # Head: predictor (1x1 conv) followed by sigmoid.
         # ============================================================================
-        raise NotImplementedError("TODO [Ex 1.4c]")
+        pool = nn.MaxPool2d((2, 2), stride=(2, 2))
+        up = nn.Upsample(scale_factor=2)
+
+        # 縮小（encoder），每層先存起來
+        x1 = self.down_block_1(x)
+        x = pool(x1)
+        x2 = self.down_block_2(x)
+        x = pool(x2)
+        x3 = self.down_block_3(x)
+        x = pool(x3)
+        x = self.bottleneck(x)
+
+        # 放大（decoder），每層接回存好的照片
+        x = torch.cat([up(x), self.cbam0_2(x3)], dim=1)
+        x = self.cbam1(self.up_block_1(x))
+        x = torch.cat([up(x), self.cbam1_2(x2)], dim=1)
+        x = self.cbam2(self.up_block_2(x))
+        x = torch.cat([up(x), self.cbam2_2(x1)], dim=1)
+        x = self.cbam3(self.up_block_3(x))
+
+        # 輸出
+        x = self.predictor(x)
+        return self.sigmoid(x)
 
 
 # from torchsummary import summary
