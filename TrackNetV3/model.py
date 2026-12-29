@@ -21,7 +21,9 @@ class ChannelAttentionModule(nn.Module):
         # max pooling, pass each through the shared MLP, add them, apply sigmoid.
         # Input (B, C, H, W) -> output weights (B, C, 1, 1).
         # ============================================================================
-        raise NotImplementedError("TODO [Ex 1.4a]")
+        avg_out = self.shared_MLP(self.avg_pool(x))
+        max_out = self.shared_MLP(self.max_pool(x))
+        return self.sigmoid(avg_out + max_out)
  
 class SpatialAttentionModule(nn.Module):
     def __init__(self):
@@ -36,7 +38,10 @@ class SpatialAttentionModule(nn.Module):
         # concatenate the two maps -> (B, 2, H, W), run self.conv2d, apply sigmoid.
         # Output weights (B, 1, H, W).
         # ============================================================================
-        raise NotImplementedError("TODO [Ex 1.4b]")
+        avg_out = torch.mean(x, dim=1, keepdim=True)
+        max_out, _ = torch.max(x, dim=1, keepdim=True)
+        out = torch.cat([avg_out, max_out], dim=1)
+        return self.sigmoid(self.conv2d(out))
  
 class CBAM(nn.Module):
     def __init__(self, channel):
