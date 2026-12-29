@@ -48,8 +48,25 @@ def train(model,
             #                    scaler.scale(loss).backward(), scaler.step(optimizer),
             #                    scaler.update()
             #   - use_amp=False: plain forward, loss.backward(), optimizer.step()
+            optimizer.zero_grad()
+
+            if use_amp:
+                with torch.cuda.amp.autocast():
+                    outputs = model(inputs)
+                    loss = criterion(outputs, labels)
+
+                scaler.scale(loss).backward()
+                scaler.step(optimizer)
+                scaler.update()
+
+            else:
+                outputs = model(inputs)
+                loss = criterion(outputs, labels)
+
+                loss.backward()
+                optimizer.step()
             # ===========================================================================
-            raise NotImplementedError("TODO [Ex 2.3]")
+            #raise NotImplementedError("TODO [Ex 2.3]")
 
             total_loss += loss.item() * inputs.size(0)
 
