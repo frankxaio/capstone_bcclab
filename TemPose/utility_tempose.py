@@ -10,8 +10,15 @@ def adjust_lr(optimizer,LR_max,LR_min,e,num_epochs,warm_e,period=1):
     #   - then cosine annealing from LR_max down to LR_min at num_epochs:
     #       LR_min + 0.5 * (LR_max - LR_min) * (1 + cos(period * pi * progress))
     #     where progress = (e - warm_e) / (num_epochs - warm_e)
+    if e < warm_e:
+        lr = LR_max * e / warm_e
+    else:
+        progress = (e - warm_e) / (num_epochs - warm_e)
+        lr = LR_min + 0.5 * (LR_max - LR_min) * (
+            1 + math.cos(period * math.pi * progress)
+        )
     # ============================================================================
-    raise NotImplementedError("TODO [Ex 3.6a]")
+    #raise NotImplementedError("TODO [Ex 3.6a]")
     for param_group in optimizer.param_groups:
         if "lr_scale" in param_group: # account for learning rate scale in optimizer
             param_group["lr"] = lr * param_group["lr_scale"]
